@@ -1,0 +1,51 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: transfer-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: transfer_db
+      MYSQL_USER: transfer_user
+      MYSQL_PASSWORD: transfer_pass
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./infrastructure/src/main/resources/db/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "transfer_user", "-ptransfer_pass"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    networks:
+      - transfer-net
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: transfer-app
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_NAME: transfer_db
+      DB_USERNAME: transfer_user
+      DB_PASSWORD: transfer_pass
+      SPRING_PROFILES_ACTIVE: prod
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - transfer-net
+
+volumes:
+  mysql_data:
+
+networks:
+  transfer-net:
+    driver: bridge

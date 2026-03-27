@@ -1,0 +1,19 @@
+.gradle/
+build/
+out/
+*.class
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Spring Boot
+application-local.yml
+application-prod.yml
+
+# OS
+.DS_Store
+Thumbs.db
